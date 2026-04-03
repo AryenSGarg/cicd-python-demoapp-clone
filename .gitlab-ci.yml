@@ -1,0 +1,38 @@
+image: docker:latest
+
+services:
+  - docker:dind
+
+variables:
+  DOCKER_DRIVER: overlay2
+  IMAGE_TAG: "v1.0.0"
+  IMAGE_NAME: "$CI_REGISTRY/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME:$IMAGE_TAG"
+
+stages:
+  - lint
+  - test
+  - build
+  - push
+
+lint:
+  stage: lint
+  script:
+    - echo "Linting code..."
+
+test:
+  stage: test
+  script:
+    - echo "Running tests..."
+
+build:
+  stage: build
+  script:
+    - echo "Building Docker image"
+    - docker build -t $IMAGE_NAME .
+
+push:
+  stage: push
+  script:
+    - echo "Logging into registry"
+    - echo "$CI_JOB_TOKEN" | docker login -u gitlab-ci-token --password-stdin $CI_REGISTRY
+    - docker push $IMAGE_NAME
